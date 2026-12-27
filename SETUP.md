@@ -6,6 +6,8 @@ Instructions for an agent that sets up dsh-superagent with its operator. If you 
 
 The setup follows [docs/000-philosophy.md](docs/000-philosophy.md): it takes as little of the operator's attention as possible.
 
+> Prefer the plugin inside your own GUI profile (sidebar UI and Settings next to your sessions)? Skip the dedicated-profile steps of this file and follow the **Desktop profile install** section of [docs/006-deployment.md](docs/006-deployment.md); the Sources, Policy and Executor settings of section 2 below still apply.
+
 - **Before the first question,** read only this file and `docs/000-philosophy.md`, and run the probe below once. Read nothing else until every answer is collected.
 - **Ask one question per message,** about one thing. Wait for the answer before the next one. Skip a question the probe already answers.
 - **Keep each message under 300 words,** unless the operator asks for more. Give each question a recommended answer the operator can accept with one word, and one sentence on why it matters.

@@ -86,6 +86,27 @@ The fourth command creates `~/.dsh/profiles/superagent` from the DeepSeek Harnes
 
 Run the profile-creation command only for a new installation. If the profile already exists, that command replaces it and deletes its `cordis.patch.yml`, including machine configuration. Do not use it for upgrades.
 
+## Desktop profile install (operator's own GUI)
+
+Runs the plugin inside an existing web or desktop profile, so its sidebar UI and Settings pages appear next to the operator's own sessions. Choose this instead of the dedicated `superagent` profile when everything should live in one place. Do not run both at once: the `stateDir` lock serves one orchestrator, and a second one fails to acquire it.
+
+```sh
+pnpm install && pnpm build
+dsh plugin --profile desktop add "link:$PWD"   # the profile name your GUI boots
+```
+
+Then add the machine configuration to that profile's user patch (`~/.dsh/profiles/desktop/cordis.patch.yml`) — the entry refuses to activate without it:
+
+```yaml
+- id: dsh-superagent
+  config:
+    stateDir: /Users/me/.dsh/state/superagent
+```
+
+Reinstall or re-enable the bundle afterwards (Plugins → the bundle's entry, or the `dsh plugin add` command again) so it remounts with the configuration, and reload the page: the sidebar UI and Settings pages come from the bundle's client half. Sources, Policy and Executor are saved through the panel's Settings or the Management API below and persist in `stateDir` across restarts.
+
+Two launcher facts learned in practice: the `dsh` CLI's bin entry needs Node ≥ 23 (`import.meta.main` — under Node 20 it exits silently), and `dsh plugin add` shells out to `pnpm`, so both must be on `PATH`. In this mode `scripts/dsh-superagent status` still reports health through the Management API of the GUI profile; see the known 401 issue under Troubleshooting when the probe runs without a session.
+
 ## Machine configuration
 
 Copy [examples/profile.cordis.patch.yml](../examples/profile.cordis.patch.yml) to `~/.dsh/profiles/superagent/cordis.patch.yml`, replacing that file, and replace every `<placeholder>`. For Feishu, also enable the `dsh-superagent-feishu` entry there. The `webserver` entry sets the panel's port.
@@ -272,3 +293,5 @@ Setup problems appear on the overview with a link to the fix, in the panel's lan
 | The log says the plugin is incompatible with the running dsh | Install a DeepSeek Harness version within the `engines.dsh` range |
 | The panel shows "Failed to load plugins" after a DeepSeek Harness upgrade | Restart the running instance |
 | Nothing happens after a mention | Check that the author is on the Source's allowed list, the Source is on, and processing is not paused. On GitHub, a mention added by editing an Issue's body is not received; mention the agent in a comment |
+| `scripts/dsh-superagent status` reports the service down while the panel works | On DeepSeek Harness 0.3.0-rc.5 every `/orchestrator/api/*` request needs a session unless the route declares anonymous auth, and the orchestrator route does not yet; the unauthenticated probe reads 401 and reads as down. Judge health by the panel, or fix the route registration (`auth: 'anonymous'` — the `sameOrigin` guard stays) so the probe works again |
+| `dsh <command>` exits silently with no output | The launcher bin needs Node ≥ 23 (`import.meta.main`); under Node 20 it exits 0 without running. Run it under Node 24, or put a Node ≥ 23 first on `PATH` |
